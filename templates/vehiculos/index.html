@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}Motocicletas{% endblock %}
+{% block page_title %}Inventario de Motocicletas{% endblock %}
+
+{% block topbar_actions %}
+<a href="/vehiculos/nuevo" class="btn btn-gold">+ Registrar Moto</a>
+{% endblock %}
+
+{% block content %}
+<!-- FILTROS -->
+<div class="filter-bar">
+  <form method="GET" action="/vehiculos">
+    <div class="filter-grid">
+      <div class="form-group">
+        <label>Marca</label>
+        <select name="marca">
+          <option value="">Todas las marcas</option>
+          {% for m in marcas %}
+          <option value="{{ m }}" {% if filtros.marca == m %}selected{% endif %}>{{ m }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Modelo</label>
+        <input type="text" name="modelo" value="{{ filtros.modelo }}" placeholder="Buscar modelo...">
+      </div>
+      <div class="form-group">
+        <label>Precio mínimo</label>
+        <input type="number" name="precio_min" value="{{ filtros.precio_min }}" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label>Precio máximo</label>
+        <input type="number" name="precio_max" value="{{ filtros.precio_max }}" placeholder="Sin límite">
+      </div>
+      <div class="form-group">
+        <label>Estado</label>
+        <select name="estado">
+          <option value="">Todos</option>
+          <option value="disponible" {% if filtros.estado == 'disponible' %}selected{% endif %}>Disponible</option>
+          <option value="vendido" {% if filtros.estado == 'vendido' %}selected{% endif %}>Vendido</option>
+        </select>
+      </div>
+      <div class="form-group" style="justify-content:flex-end; flex-direction:row; align-items:flex-end; gap:8px;">
+        <button type="submit" class="btn btn-gold">🔍 Filtrar</button>
+        <a href="/vehiculos" class="btn btn-outline">✕ Limpiar</a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- FORMULARIO INLINE REGISTRO -->
+<div class="card" style="margin-bottom:24px;">
+  <div class="card-header" style="cursor:pointer;" onclick="toggleFormMoto()">
+    <h2 class="card-title">➕ Registrar Nueva Motocicleta</h2>
+    <span id="toggle-icon-moto" style="color:var(--gold); font-size:20px;">▼</span>
+  </div>
+  <div id="form-moto-inline" style="display:none; margin-top:4px;">
+    <form method="POST" action="/vehiculos/nuevo">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Marca *</label>
+          <input type="text" name="marca" placeholder="Ej: Ducati, BMW..." required>
+        </div>
+        <div class="form-group">
+          <label>Modelo *</label>
+          <input type="text" name="modelo" placeholder="Ej: Panigale V4..." required>
+        </div>
+        <div class="form-group">
+          <label>Precio (COP) *</label>
+          <input type="number" name="precio" placeholder="Ej: 45000000" min="0" step="1000" required>
+        </div>
+        <div class="form-group">
+          <label>Cilindraje (cc) *</label>
+          <input type="number" name="cilindraje" placeholder="Ej: 998" min="50" max="3000" required>
+        </div>
+        <div class="form-group">
+          <label>Color</label>
+          <input type="text" name="color" placeholder="Ej: Rojo, Negro mate...">
+        </div>
+        <div class="form-group">
+          <label>Año</label>
+          <input type="number" name="año" value="2024" min="2000" max="2026">
+        </div>
+        <div class="form-group">
+          <label>Estado *</label>
+          <select name="estado" required>
+            <option value="disponible">Disponible</option>
+            <option value="vendido">Vendido</option>
+          </select>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div style="display:flex; gap:12px; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="toggleFormMoto()">Cancelar</button>
+        <button type="submit" class="btn btn-gold">🏍️ Registrar Motocicleta</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- TABLA -->
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">{{ vehiculos|length }} Vehículo(s) encontrado(s)</h2>
+  </div>
+
+  {% if vehiculos %}
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Marca</th>
+          <th>Modelo</th>
+          <th>Año</th>
+          <th>Cilindraje</th>
+          <th>Color</th>
+          <th>Precio</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in vehiculos %}
+        <tr id="row-v-{{ v.id }}">
+          <!-- VISTA NORMAL -->
+          <td>{{ v.id }}</td>
+          <td><strong>{{ v.marca }}</strong></td>
+          <td>{{ v.modelo }}</td>
+          <td>{{ v.año or '—' }}</td>
+          <td>{{ v.cilindraje }} cc</td>
+          <td>{{ v.color or '—' }}</td>
+          <td class="precio">$ {{ "{:,.0f}".format(v.precio) }}</td>
+          <td>
+            {% if v.estado == 'disponible' %}
+              <span class="badge badge-green">● Disponible</span>
+            {% else %}
+              <span class="badge badge-red">● Vendido</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="td-actions">
+              <button type="button" class="btn btn-outline btn-sm" onclick="activarEdicion({{ v.id }})">✏️ Editar</button>
+              <form method="POST" action="/vehiculos/eliminar/{{ v.id }}" id="del-v-{{ v.id }}" style="display:inline;">
+                <button type="button" class="btn btn-danger btn-sm"
+                  onclick="confirmarEliminar('{{ v.marca }} {{ v.modelo }}', document.getElementById('del-v-{{ v.id }}'))">
+                  🗑️
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        <!-- FILA EDICION INLINE -->
+        <tr id="edit-v-{{ v.id }}" style="display:none; background:var(--bg3);">
+          <td colspan="9" style="padding:16px;">
+            <form method="POST" action="/vehiculos/editar/{{ v.id }}">
+              <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:12px;">
+                <div class="form-group">
+                  <label>Marca *</label>
+                  <input type="text" name="marca" value="{{ v.marca }}" required>
+                </div>
+                <div class="form-group">
+                  <label>Modelo *</label>
+                  <input type="text" name="modelo" value="{{ v.modelo }}" required>
+                </div>
+                <div class="form-group">
+                  <label>Precio (COP) *</label>
+                  <input type="number" name="precio" value="{{ v.precio }}" min="0" step="1000" required>
+                </div>
+                <div class="form-group">
+                  <label>Cilindraje (cc) *</label>
+                  <input type="number" name="cilindraje" value="{{ v.cilindraje }}" min="50" max="3000" required>
+                </div>
+                <div class="form-group">
+                  <label>Color</label>
+                  <input type="text" name="color" value="{{ v.color or '' }}">
+                </div>
+                <div class="form-group">
+                  <label>Año</label>
+                  <input type="number" name="año" value="{{ v.año or 2024 }}" min="2000" max="2026">
+                </div>
+                <div class="form-group">
+                  <label>Estado *</label>
+                  <select name="estado" required>
+                    <option value="disponible" {% if v.estado == 'disponible' %}selected{% endif %}>Disponible</option>
+                    <option value="vendido" {% if v.estado == 'vendido' %}selected{% endif %}>Vendido</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display:flex; gap:10px; justify-content:flex-end;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="cancelarEdicion({{ v.id }})">✕ Cancelar</button>
+                <button type="submit" class="btn btn-gold btn-sm">💾 Guardar Cambios</button>
+              </div>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="emoji">🏍️</div>
+    <h3>No se encontraron motocicletas</h3>
+    <p>Intenta cambiar los filtros o registra una nueva moto.</p>
+    <br>
+    <a href="/vehiculos/nuevo" class="btn btn-gold">+ Registrar Motocicleta</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+function toggleFormMoto() {
+  var f = document.getElementById('form-moto-inline');
+  var icon = document.getElementById('toggle-icon-moto');
+  if (f.style.display === 'none') {
+    f.style.display = 'block';
+    icon.textContent = '▲';
+  } else {
+    f.style.display = 'none';
+    icon.textContent = '▼';
+  }
+}
+function activarEdicion(id) {
+  document.getElementById('row-v-' + id).style.display = 'none';
+  document.getElementById('edit-v-' + id).style.display = 'table-row';
+}
+function cancelarEdicion(id) {
+  document.getElementById('edit-v-' + id).style.display = 'none';
+  document.getElementById('row-v-' + id).style.display = 'table-row';
+}
+{% endblock %}

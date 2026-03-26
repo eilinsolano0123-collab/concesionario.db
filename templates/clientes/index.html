@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}Clientes{% endblock %}
+{% block page_title %}Gestión de Clientes{% endblock %}
+
+{% block topbar_actions %}
+<a href="/clientes/nuevo" class="btn btn-gold">+ Nuevo Cliente</a>
+{% endblock %}
+
+{% block content %}
+<!-- FILTROS -->
+<div class="filter-bar">
+  <form method="GET" action="/clientes">
+    <div class="filter-grid">
+      <div class="form-group">
+        <label>Nombre</label>
+        <input type="text" name="nombre" value="{{ filtros.nombre }}" placeholder="Buscar por nombre...">
+      </div>
+      <div class="form-group">
+        <label>Documento</label>
+        <input type="text" name="documento" value="{{ filtros.documento }}" placeholder="Número de documento...">
+      </div>
+      <div class="form-group">
+        <label>Teléfono</label>
+        <input type="text" name="telefono" value="{{ filtros.telefono }}" placeholder="Número de teléfono...">
+      </div>
+      <div class="form-group" style="flex-direction:row; align-items:flex-end; gap:8px;">
+        <button type="submit" class="btn btn-gold">🔍 Buscar</button>
+        <a href="/clientes" class="btn btn-outline">✕ Limpiar</a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- FORMULARIO INLINE REGISTRO -->
+<div class="card" style="margin-bottom:24px;">
+  <div class="card-header" style="cursor:pointer;" onclick="toggleFormCliente()">
+    <h2 class="card-title">➕ Registrar Nuevo Cliente</h2>
+    <span id="toggle-icon-cliente" style="color:var(--gold); font-size:20px;">▼</span>
+  </div>
+  <div id="form-cliente-inline" style="display:none; margin-top:4px;">
+    <form method="POST" action="/clientes/nuevo">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Nombre completo *</label>
+          <input type="text" name="nombre" placeholder="Nombre y apellidos completos" required>
+        </div>
+        <div class="form-group">
+          <label>Número de documento *</label>
+          <input type="text" name="documento" placeholder="Cédula o NIT" required>
+        </div>
+        <div class="form-group">
+          <label>Teléfono *</label>
+          <input type="tel" name="telefono" placeholder="Ej: 3101234567" required>
+        </div>
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <input type="email" name="email" placeholder="correo@ejemplo.com">
+        </div>
+        <div class="form-group">
+          <label>Dirección</label>
+          <input type="text" name="direccion" placeholder="Dirección de residencia">
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div style="display:flex; gap:12px; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="toggleFormCliente()">Cancelar</button>
+        <button type="submit" class="btn btn-gold">👤 Registrar Cliente</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- TABLA -->
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">{{ clientes|length }} Cliente(s) encontrado(s)</h2>
+  </div>
+
+  {% if clientes %}
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nombre</th>
+          <th>Documento</th>
+          <th>Teléfono</th>
+          <th>Email</th>
+          <th>Dirección</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in clientes %}
+        <tr id="row-c-{{ c.id }}">
+          <td>{{ c.id }}</td>
+          <td><strong>{{ c.nombre }}</strong></td>
+          <td>{{ c.documento }}</td>
+          <td>{{ c.telefono }}</td>
+          <td>{{ c.email or '—' }}</td>
+          <td>{{ c.direccion or '—' }}</td>
+          <td>
+            <div class="td-actions">
+              <button type="button" class="btn btn-outline btn-sm" onclick="activarEdicionC({{ c.id }})">✏️ Editar</button>
+              <form method="POST" action="/clientes/eliminar/{{ c.id }}" id="del-c-{{ c.id }}" style="display:inline;">
+                <button type="button" class="btn btn-danger btn-sm"
+                  onclick="confirmarEliminar('{{ c.nombre }}', document.getElementById('del-c-{{ c.id }}'))">
+                  🗑️
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        <!-- FILA EDICION INLINE -->
+        <tr id="edit-c-{{ c.id }}" style="display:none; background:var(--bg3);">
+          <td colspan="7" style="padding:16px;">
+            <form method="POST" action="/clientes/editar/{{ c.id }}">
+              <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:12px;">
+                <div class="form-group" style="grid-column:1/-1;">
+                  <label>Nombre completo *</label>
+                  <input type="text" name="nombre" value="{{ c.nombre }}" required>
+                </div>
+                <div class="form-group">
+                  <label>Documento *</label>
+                  <input type="text" name="documento" value="{{ c.documento }}" required>
+                </div>
+                <div class="form-group">
+                  <label>Teléfono *</label>
+                  <input type="tel" name="telefono" value="{{ c.telefono }}" required>
+                </div>
+                <div class="form-group">
+                  <label>Email</label>
+                  <input type="email" name="email" value="{{ c.email or '' }}">
+                </div>
+                <div class="form-group">
+                  <label>Dirección</label>
+                  <input type="text" name="direccion" value="{{ c.direccion or '' }}">
+                </div>
+              </div>
+              <div style="display:flex; gap:10px; justify-content:flex-end;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="cancelarEdicionC({{ c.id }})">✕ Cancelar</button>
+                <button type="submit" class="btn btn-gold btn-sm">💾 Guardar Cambios</button>
+              </div>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="emoji">👤</div>
+    <h3>No se encontraron clientes</h3>
+    <p>Intenta cambiar los filtros de búsqueda o registra un nuevo cliente.</p>
+    <br>
+    <a href="/clientes/nuevo" class="btn btn-gold">+ Registrar Cliente</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+function toggleFormCliente() {
+  var f = document.getElementById('form-cliente-inline');
+  var icon = document.getElementById('toggle-icon-cliente');
+  if (f.style.display === 'none') {
+    f.style.display = 'block';
+    icon.textContent = '▲';
+  } else {
+    f.style.display = 'none';
+    icon.textContent = '▼';
+  }
+}
+function activarEdicionC(id) {
+  document.getElementById('row-c-' + id).style.display = 'none';
+  document.getElementById('edit-c-' + id).style.display = 'table-row';
+}
+function cancelarEdicionC(id) {
+  document.getElementById('edit-c-' + id).style.display = 'none';
+  document.getElementById('row-c-' + id).style.display = 'table-row';
+}
+{% endblock %}

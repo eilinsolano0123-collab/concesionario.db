@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Reportes{% endblock %}
+{% block page_title %}Reportes y Análisis{% endblock %}
+
+{% block content %}
+<!-- TOTALES -->
+<div class="stats-grid" style="margin-bottom:28px;">
+  <div class="stat-card">
+    <div class="stat-icon">✅</div>
+    <div class="stat-value">{{ disponibles|length }}</div>
+    <div class="stat-label">Disponibles</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🔖</div>
+    <div class="stat-value">{{ vendidos|length }}</div>
+    <div class="stat-label">Vendidas</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">📋</div>
+    <div class="stat-value">{{ historial|length }}</div>
+    <div class="stat-label">Total Ventas</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">💵</div>
+    <div class="stat-value" style="font-size:20px;">$ {{ "{:,.0f}".format(total_ingresos) }}</div>
+    <div class="stat-label">Ingresos Totales</div>
+  </div>
+</div>
+
+<!-- VENTAS POR MES -->
+{% if ventas_por_mes %}
+<div class="card" style="margin-bottom:24px;">
+  <div class="card-header">
+    <h2 class="card-title">Ventas por Mes</h2>
+  </div>
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Mes</th>
+          <th>Cantidad de Ventas</th>
+          <th>Ingresos del Mes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in ventas_por_mes %}
+        <tr>
+          <td><strong>{{ row.mes }}</strong></td>
+          <td>
+            <span class="badge badge-gold">{{ row.cantidad }} venta(s)</span>
+          </td>
+          <td class="precio">$ {{ "{:,.0f}".format(row.total) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- MOTOCICLETAS DISPONIBLES -->
+<div class="card" style="margin-bottom:24px;">
+  <div class="card-header">
+    <h2 class="card-title">🏍️ Motocicletas Disponibles ({{ disponibles|length }})</h2>
+    <a href="/vehiculos?estado=disponible" class="btn btn-outline btn-sm">Ver en inventario</a>
+  </div>
+  {% if disponibles %}
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Marca</th><th>Modelo</th><th>Año</th><th>Cilindraje</th><th>Color</th><th>Precio</th></tr>
+      </thead>
+      <tbody>
+        {% for v in disponibles %}
+        <tr>
+          <td>{{ v.id }}</td>
+          <td><strong>{{ v.marca }}</strong></td>
+          <td>{{ v.modelo }}</td>
+          <td>{{ v.año or '—' }}</td>
+          <td>{{ v.cilindraje }} cc</td>
+          <td>{{ v.color or '—' }}</td>
+          <td class="precio">$ {{ "{:,.0f}".format(v.precio) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state" style="padding:30px;">
+    <p>Sin motocicletas disponibles actualmente.</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- MOTOCICLETAS VENDIDAS -->
+<div class="card" style="margin-bottom:24px;">
+  <div class="card-header">
+    <h2 class="card-title">🔖 Motocicletas Vendidas ({{ vendidos|length }})</h2>
+  </div>
+  {% if vendidos %}
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Marca</th><th>Modelo</th><th>Año</th><th>Cilindraje</th><th>Precio original</th></tr>
+      </thead>
+      <tbody>
+        {% for v in vendidos %}
+        <tr>
+          <td>{{ v.id }}</td>
+          <td><strong>{{ v.marca }}</strong></td>
+          <td>{{ v.modelo }}</td>
+          <td>{{ v.año or '—' }}</td>
+          <td>{{ v.cilindraje }} cc</td>
+          <td class="precio">$ {{ "{:,.0f}".format(v.precio) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state" style="padding:30px;"><p>Aún no hay motocicletas vendidas.</p></div>
+  {% endif %}
+</div>
+
+<!-- HISTORIAL COMPLETO DE VENTAS -->
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">📋 Historial Completo de Ventas</h2>
+    <a href="/ventas" class="btn btn-outline btn-sm">Ver detalle</a>
+  </div>
+  {% if historial %}
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Fecha</th><th>Cliente</th><th>Documento</th><th>Motocicleta</th><th>Valor</th></tr>
+      </thead>
+      <tbody>
+        {% for v in historial %}
+        <tr>
+          <td>{{ v.id }}</td>
+          <td>{{ v.fecha_venta }}</td>
+          <td><strong>{{ v.cliente_nombre }}</strong></td>
+          <td>{{ v.documento }}</td>
+          <td>{{ v.marca }} {{ v.modelo }}</td>
+          <td class="precio">$ {{ "{:,.0f}".format(v.valor) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr style="border-top: 2px solid var(--gold); background: var(--card2);">
+          <td colspan="5" style="padding:13px 16px; font-weight:600; color:var(--text); font-size:13px;">
+            TOTAL INGRESOS
+          </td>
+          <td class="precio" style="font-size:16px; padding:13px 16px;">
+            $ {{ "{:,.0f}".format(total_ingresos) }}
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state" style="padding:30px;">
+    <p>No hay ventas registradas todavía.</p>
+    <br>
+    <a href="/ventas/nueva" class="btn btn-gold">Registrar primera venta</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

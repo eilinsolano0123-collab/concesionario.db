@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ accion }} Cliente{% endblock %}
+{% block page_title %}{{ accion }} Cliente{% endblock %}
+
+{% block topbar_actions %}
+<a href="/clientes" class="btn btn-outline">← Volver a Clientes</a>
+{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 760px;">
+  <div class="card-header">
+    <h2 class="card-title">{{ accion }} Cliente</h2>
+  </div>
+
+  <form method="POST">
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Nombre completo *</label>
+        <input type="text" name="nombre" value="{{ cliente.nombre if cliente else '' }}"
+               placeholder="Nombre y apellidos completos" required>
+      </div>
+      <div class="form-group">
+        <label>Número de documento *</label>
+        <input type="text" name="documento" value="{{ cliente.documento if cliente else '' }}"
+               placeholder="Cédula o NIT" required>
+      </div>
+      <div class="form-group">
+        <label>Teléfono *</label>
+        <input type="tel" name="telefono" value="{{ cliente.telefono if cliente else '' }}"
+               placeholder="Ej: 3101234567" required>
+      </div>
+      <div class="form-group">
+        <label>Correo electrónico</label>
+        <input type="email" name="email" value="{{ cliente.email if cliente else '' }}"
+               placeholder="correo@ejemplo.com">
+      </div>
+      <div class="form-group">
+        <label>Dirección</label>
+        <input type="text" name="direccion" value="{{ cliente.direccion if cliente else '' }}"
+               placeholder="Dirección de residencia">
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div style="display:flex; gap:12px; justify-content:flex-end;">
+      <a href="/clientes" class="btn btn-outline">Cancelar</a>
+      <button type="submit" class="btn btn-gold">
+        {% if accion == 'Registrar' %}👤 Registrar Cliente{% else %}💾 Guardar Cambios{% endif %}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

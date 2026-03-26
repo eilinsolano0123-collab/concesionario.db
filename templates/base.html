@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}MotoElite{% endblock %} — Sistema de Gestión</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <h1>MOTOELITE</h1>
+    <span>Concesionario Premium</span>
+  </div>
+  <div class="sidebar-nav">
+    <p class="nav-section-title">Principal</p>
+    <a href="/" class="nav-link {% if request.path == '/' %}active{% endif %}">
+      <span class="icon">⚡</span> Dashboard
+    </a>
+
+    <p class="nav-section-title">Gestión</p>
+    <a href="/vehiculos" class="nav-link {% if '/vehiculos' in request.path %}active{% endif %}">
+      <span class="icon">🏍️</span> Motocicletas
+    </a>
+    <a href="/clientes" class="nav-link {% if '/clientes' in request.path %}active{% endif %}">
+      <span class="icon">👤</span> Clientes
+    </a>
+    <a href="/ventas" class="nav-link {% if '/ventas' in request.path %}active{% endif %}">
+      <span class="icon">💰</span> Ventas
+    </a>
+
+    <p class="nav-section-title">Análisis</p>
+    <a href="/portafolio" class="nav-link {% if '/portafolio' in request.path %}active{% endif %}">
+      <span class="icon">💹</span> Portafolio
+    </a>
+    <a href="/reportes" class="nav-link {% if '/reportes' in request.path %}active{% endif %}">
+      <span class="icon">📋</span> Reportes
+    </a>
+  </div>
+  <div class="sidebar-footer">
+    Sistema v1.0 &mdash; ADSO18
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <button class="btn btn-outline btn-sm" onclick="toggleSidebar()" style="display:none;" id="menu-btn">☰</button>
+      <h2 class="topbar-title">{% block page_title %}Dashboard{% endblock %}</h2>
+    </div>
+    <div class="topbar-actions">
+      {% block topbar_actions %}{% endblock %}
+    </div>
+  </header>
+
+  <div class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">
+          {% if category == 'success' %}✅{% else %}⚠️{% endif %}
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+<!-- MODAL ELIMINACIÓN GLOBAL -->
+<div class="modal-overlay" id="modal-eliminar">
+  <div class="modal">
+    <h3>⚠️ Confirmar Eliminación</h3>
+    <p>¿Está seguro que desea eliminar <strong id="modal-nombre"></strong>? Esta acción no se puede deshacer.</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="cerrarModal()">Cancelar</button>
+      <button class="btn btn-danger" onclick="submitEliminar()">Sí, eliminar</button>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script>
+  let _formToSubmit = null;
+  function confirmarEliminar(nombre, formEl) {
+    document.getElementById('modal-nombre').textContent = nombre;
+    _formToSubmit = formEl;
+    document.getElementById('modal-eliminar').classList.add('open');
+  }
+  function submitEliminar() {
+    if (_formToSubmit) _formToSubmit.submit();
+  }
+  {% block extra_js %}{% endblock %}
+</script>
+</body>
+</html>

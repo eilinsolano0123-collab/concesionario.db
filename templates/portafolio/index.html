@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Portafolio{% endblock %}
+{% block page_title %}Portafolio{% endblock %}
+
+{% block content %}
+
+<!-- PORTAFOLIO CARDS -->
+<div class="portfolio-grid">
+
+  <div class="portfolio-card">
+    <div class="portfolio-icon">🏍️</div>
+    <div class="portfolio-value">{{ total_motos }}</div>
+    <div class="portfolio-label">Total Motos Registradas</div>
+    <div class="portfolio-delta" style="color:var(--text2);">
+      {{ motos_disponibles }} disponibles · {{ motos_vendidas }} vendidas
+    </div>
+  </div>
+
+  <div class="portfolio-card">
+    <div class="portfolio-icon">👥</div>
+    <div class="portfolio-value">{{ total_clientes }}</div>
+    <div class="portfolio-label">Clientes Registrados</div>
+    <div class="portfolio-delta" style="color:var(--text2);">
+      {{ total_ventas }} ventas realizadas
+    </div>
+  </div>
+
+  <div class="portfolio-card green">
+    <div class="portfolio-icon">📈</div>
+    <div class="portfolio-value" style="font-size:22px;">
+      $ {{ "{:,.0f}".format(ingresos_totales) }}
+    </div>
+    <div class="portfolio-label">Ingresos Totales</div>
+    <div class="portfolio-delta" style="color:var(--neon-g);">
+      ↑ Suma de todas las ventas
+    </div>
+  </div>
+
+  <div class="portfolio-card {% if ganancia_neta >= 0 %}green{% else %}red{% endif %}">
+    <div class="portfolio-icon">💰</div>
+    <div class="portfolio-value" style="font-size:22px;">
+      $ {{ "{:,.0f}".format(ganancia_neta | abs) }}
+    </div>
+    <div class="portfolio-label">Ganancia Neta</div>
+    <div class="portfolio-delta">
+      {% if ganancia_neta >= 0 %}
+        <span style="color:var(--neon-g);">↑ Positiva</span>
+      {% else %}
+        <span style="color:var(--red);">↓ Capital invertido mayor a ventas</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="portfolio-card magenta">
+    <div class="portfolio-icon">📦</div>
+    <div class="portfolio-value" style="font-size:22px;">
+      $ {{ "{:,.0f}".format(costo_inventario) }}
+    </div>
+    <div class="portfolio-label">Capital en Inventario</div>
+    <div class="portfolio-delta" style="color:var(--neon-m);">
+      {{ motos_disponibles }} motos disponibles
+    </div>
+  </div>
+
+</div>
+
+<!-- TABLA VENTAS RECIENTES -->
+<div class="card" style="margin-bottom:24px;">
+  <div class="card-header">
+    <h2 class="card-title">Ventas Recientes</h2>
+    <a href="/ventas" class="btn btn-outline btn-sm">Ver todas →</a>
+  </div>
+
+  {% if ventas_recientes %}
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Fecha</th>
+          <th>Cliente</th>
+          <th>Moto</th>
+          <th>Valor</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in ventas_recientes %}
+        <tr>
+          <td>{{ v.id }}</td>
+          <td>{{ v.fecha_venta }}</td>
+          <td><strong>{{ v.cliente_nombre }}</strong></td>
+          <td>{{ v.marca }} {{ v.modelo }}</td>
+          <td class="precio">$ {{ "{:,.0f}".format(v.valor) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="emoji">💰</div>
+    <h3>Sin ventas registradas</h3>
+    <p>Las ventas aparecerán aquí.</p>
+    <br>
+    <a href="/ventas/nueva" class="btn btn-gold">Registrar primera venta</a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- RESUMEN POR MES -->
+{% if ventas_por_mes %}
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Resumen Mensual</h2>
+  </div>
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Mes</th>
+          <th>Ventas</th>
+          <th>Total Recaudado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in ventas_por_mes %}
+        <tr>
+          <td><strong>{{ m.mes }}</strong></td>
+          <td>{{ m.cantidad }}</td>
+          <td class="precio">$ {{ "{:,.0f}".format(m.total) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

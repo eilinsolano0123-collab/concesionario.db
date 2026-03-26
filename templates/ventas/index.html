@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Ventas{% endblock %}
+{% block page_title %}Registro de Ventas{% endblock %}
+
+{% block topbar_actions %}
+<a href="/ventas/nueva" class="btn btn-gold">+ Nueva Venta</a>
+{% endblock %}
+
+{% block content %}
+
+<!-- FORMULARIO INLINE NUEVA VENTA -->
+<div class="card" style="margin-bottom:24px;">
+  <div class="card-header" style="cursor:pointer;" onclick="toggleFormVenta()">
+    <h2 class="card-title">➕ Registrar Nueva Venta</h2>
+    <span id="toggle-icon-venta" style="color:var(--gold); font-size:20px;">▼</span>
+  </div>
+  <div id="form-venta-inline" style="display:none; margin-top:4px;">
+    {% if not clientes %}
+    <div class="alert alert-danger">⚠️ No hay clientes registrados. <a href="/clientes/nuevo" style="color:inherit;font-weight:600;">Registra un cliente primero.</a></div>
+    {% endif %}
+    {% if not vehiculos %}
+    <div class="alert alert-danger">⚠️ No hay motocicletas disponibles. <a href="/vehiculos/nuevo" style="color:inherit;font-weight:600;">Registra una moto primero.</a></div>
+    {% endif %}
+    <form method="POST" action="/ventas/nueva">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Cliente *</label>
+          <select name="id_cliente" required>
+            <option value="">— Seleccionar cliente —</option>
+            {% for c in clientes %}
+            <option value="{{ c.id }}">{{ c.nombre }} — Doc: {{ c.documento }} — Tel: {{ c.telefono }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Motocicleta Disponible *</label>
+          <select name="id_vehiculo" onchange="actualizarPrecioInline(this)" required>
+            <option value="">— Seleccionar motocicleta —</option>
+            {% for v in vehiculos %}
+            <option value="{{ v.id }}" data-precio="{{ v.precio }}">
+              {{ v.marca }} {{ v.modelo }} ({{ v.cilindraje }}cc) — {{ v.color or '' }} {{ v.año or '' }} — $ {{ "{:,.0f}".format(v.precio) }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Fecha de Venta *</label>
+          <input type="date" name="fecha_venta" value="{{ hoy }}" required>
+        </div>
+        <div class="form-group">
+          <label>Valor de Venta (COP) *</label>
+          <input type="number" name="valor" id="inline-valor" placeholder="Se completa automáticamente" min="0" step="1000" required>
+        </div>
+        <div class="form-group full">
+          <label>Notas adicionales</label>
+          <textarea name="notas" placeholder="Observaciones, forma de pago, garantías, etc."></textarea>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div style="display:flex; gap:12px; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="toggleFormVenta()">Cancelar</button>
+        <button type="submit" class="btn btn-gold" {% if not clientes or not vehiculos %}disabled style="opacity:0.5;cursor:not-allowed;"{% endif %}>
+          💰 Registrar Venta
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- TABLA -->
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">{{ ventas|length }} Venta(s) registrada(s)</h2>
+  </div>
+
+  {% if ventas %}
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Fecha</th>
+          <th>Cliente</th>
+          <th>Documento</th>
+          <th>Motocicleta</th>
+          <th>Cilindraje</th>
+          <th>Valor</th>
+          <th>Notas</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in ventas %}
+        <tr>
+          <td>{{ v.id }}</td>
+          <td>{{ v.fecha_venta }}</td>
+          <td><strong>{{ v.cliente_nombre }}</strong></td>
+          <td>{{ v.documento }}</td>
+          <td><strong>{{ v.marca }} {{ v.modelo }}</strong></td>
+          <td>{{ v.cilindraje }} cc</td>
+          <td class="precio">$ {{ "{:,.0f}".format(v.valor) }}</td>
+          <td style="max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            {{ v.notas or '—' }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="emoji">💰</div>
+    <h3>Sin ventas registradas</h3>
+    <p>Las ventas aparecerán aquí una vez que registres transacciones.</p>
+    <br>
+    <a href="/ventas/nueva" class="btn btn-gold">Registrar primera venta</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+function toggleFormVenta() {
+  var f = document.getElementById('form-venta-inline');
+  var icon = document.getElementById('toggle-icon-venta');
+  if (f.style.display === 'none') {
+    f.style.display = 'block';
+    icon.textContent = '▲';
+  } else {
+    f.style.display = 'none';
+    icon.textContent = '▼';
+  }
+}
+function actualizarPrecioInline(sel) {
+  var precio = sel.options[sel.selectedIndex].getAttribute('data-precio');
+  var input = document.getElementById('inline-valor');
+  if (precio) input.value = precio;
+  else input.value = '';
+}
+{% endblock %}

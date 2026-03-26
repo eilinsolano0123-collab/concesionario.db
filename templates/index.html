@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block topbar_actions %}
+<a href="/ventas/nueva" class="btn btn-gold">+ Nueva Venta</a>
+{% endblock %}
+
+{% block content %}
+<!-- STATS -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon">🏍️</div>
+    <div class="stat-value">{{ stats.total_vehiculos }}</div>
+    <div class="stat-label">Total Vehículos</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">✅</div>
+    <div class="stat-value">{{ stats.disponibles }}</div>
+    <div class="stat-label">Disponibles</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🔖</div>
+    <div class="stat-value">{{ stats.vendidos }}</div>
+    <div class="stat-label">Vendidas</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">👤</div>
+    <div class="stat-value">{{ stats.total_clientes }}</div>
+    <div class="stat-label">Clientes</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">💰</div>
+    <div class="stat-value">{{ stats.total_ventas }}</div>
+    <div class="stat-label">Ventas Realizadas</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">📈</div>
+    <div class="stat-value" style="font-size:22px;">$ {{ "{:,.0f}".format(stats.total_ingresos) }}</div>
+    <div class="stat-label">Ingresos Totales</div>
+  </div>
+</div>
+
+<!-- ACCESOS RÁPIDOS -->
+<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap:16px; margin-bottom:32px;">
+  <a href="/vehiculos/nuevo" class="card" style="text-decoration:none; text-align:center; padding:28px; transition: border-color 0.3s; cursor:pointer;" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--border)'">
+    <div style="font-size:36px; margin-bottom:12px;">🏍️</div>
+    <div style="font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:2px; color:var(--gold);">Registrar Moto</div>
+    <div style="font-size:12px; color:var(--text3); margin-top:4px;">Agregar al inventario</div>
+  </a>
+  <a href="/clientes/nuevo" class="card" style="text-decoration:none; text-align:center; padding:28px; transition: border-color 0.3s;" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--border)'">
+    <div style="font-size:36px; margin-bottom:12px;">👤</div>
+    <div style="font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:2px; color:var(--gold);">Nuevo Cliente</div>
+    <div style="font-size:12px; color:var(--text3); margin-top:4px;">Registrar interesado</div>
+  </a>
+  <a href="/ventas/nueva" class="card" style="text-decoration:none; text-align:center; padding:28px; transition: border-color 0.3s;" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--border)'">
+    <div style="font-size:36px; margin-bottom:12px;">💳</div>
+    <div style="font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:2px; color:var(--gold);">Nueva Venta</div>
+    <div style="font-size:12px; color:var(--text3); margin-top:4px;">Registrar transacción</div>
+  </a>
+  <a href="/reportes" class="card" style="text-decoration:none; text-align:center; padding:28px; transition: border-color 0.3s;" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--border)'">
+    <div style="font-size:36px; margin-bottom:12px;">📊</div>
+    <div style="font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:2px; color:var(--gold);">Ver Reportes</div>
+    <div style="font-size:12px; color:var(--text3); margin-top:4px;">Análisis del negocio</div>
+  </a>
+</div>
+
+<!-- VENTAS RECIENTES -->
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Ventas Recientes</h2>
+    <a href="/ventas" class="btn btn-outline btn-sm">Ver todas</a>
+  </div>
+
+  {% if ventas_recientes %}
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Fecha</th>
+          <th>Cliente</th>
+          <th>Motocicleta</th>
+          <th>Valor</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in ventas_recientes %}
+        <tr>
+          <td>{{ v.id }}</td>
+          <td>{{ v.fecha_venta }}</td>
+          <td><strong>{{ v.cliente_nombre }}</strong></td>
+          <td>{{ v.marca }} {{ v.modelo }}</td>
+          <td class="precio">$ {{ "{:,.0f}".format(v.valor) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="emoji">💰</div>
+    <h3>Sin ventas registradas</h3>
+    <p>Las ventas aparecerán aquí una vez que registres transacciones.</p>
+    <br>
+    <a href="/ventas/nueva" class="btn btn-gold">Registrar primera venta</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

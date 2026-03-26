@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ accion }} Motocicleta{% endblock %}
+{% block page_title %}{{ accion }} Motocicleta{% endblock %}
+
+{% block topbar_actions %}
+<a href="/vehiculos" class="btn btn-outline">← Volver al inventario</a>
+{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 760px;">
+  <div class="card-header">
+    <h2 class="card-title">{{ accion }} Motocicleta</h2>
+  </div>
+
+  <form method="POST">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Marca *</label>
+        <input type="text" name="marca" value="{{ vehiculo.marca if vehiculo else '' }}"
+               placeholder="Ej: Ducati, BMW, Honda..." required>
+      </div>
+      <div class="form-group">
+        <label>Modelo *</label>
+        <input type="text" name="modelo" value="{{ vehiculo.modelo if vehiculo else '' }}"
+               placeholder="Ej: Panigale V4, S1000RR..." required>
+      </div>
+      <div class="form-group">
+        <label>Precio (COP) *</label>
+        <input type="number" name="precio" value="{{ vehiculo.precio if vehiculo else '' }}"
+               placeholder="Ej: 45000000" min="0" step="1000" required>
+      </div>
+      <div class="form-group">
+        <label>Cilindraje (cc) *</label>
+        <input type="number" name="cilindraje" value="{{ vehiculo.cilindraje if vehiculo else '' }}"
+               placeholder="Ej: 998" min="50" max="3000" required>
+      </div>
+      <div class="form-group">
+        <label>Color</label>
+        <input type="text" name="color" value="{{ vehiculo.color if vehiculo else '' }}"
+               placeholder="Ej: Rojo, Negro mate...">
+      </div>
+      <div class="form-group">
+        <label>Año</label>
+        <input type="number" name="año" value="{{ vehiculo.año if vehiculo else 2024 }}"
+               min="2000" max="2026">
+      </div>
+      <div class="form-group">
+        <label>Estado *</label>
+        <select name="estado" required>
+          <option value="disponible" {% if not vehiculo or vehiculo.estado == 'disponible' %}selected{% endif %}>Disponible</option>
+          <option value="vendido" {% if vehiculo and vehiculo.estado == 'vendido' %}selected{% endif %}>Vendido</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div style="display:flex; gap:12px; justify-content:flex-end;">
+      <a href="/vehiculos" class="btn btn-outline">Cancelar</a>
+      <button type="submit" class="btn btn-gold">
+        {% if accion == 'Registrar' %}🏍️ Registrar Motocicleta{% else %}💾 Guardar Cambios{% endif %}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}
